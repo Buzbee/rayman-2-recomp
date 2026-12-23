@@ -14,8 +14,11 @@
 #include "recomp.h"
 #include "ultramodern/config.hpp"
 #include "recompui/recompui.h"
+#ifndef __EMSCRIPTEN__
+#include "stereo.hpp"
+#endif
 
-// How many times wider than 4:3 RT64 draws the 3D: the window's aspect ratio with Expand, 16:9 with Manual (RT64's
+// How many times wider than 4:3 RT64 draws the 3D: the window's aspect ratio (each eye's with stereoscopic 3D) with Expand, 16:9 with Manual (RT64's
 // aspectTarget, which RecompFrontend leaves at its default), 1 with Original. RT64 never draws narrower than 4:3.
 static float widescreen_scale() {
     float target = 4.0f / 3.0f;
@@ -24,7 +27,12 @@ static float widescreen_scale() {
             int width = 0, height = 0;
             recompui::get_window_size(width, height);
             if (width > 0 && height > 0) {
+#ifndef __EMSCRIPTEN__
+                // With stereoscopic 3D RT64 draws each eye at its own shape, and so must the game.
+                target = r2::stereo::eye_aspect_ratio(width, height);
+#else
                 target = float(width) / float(height);
+#endif
             }
             break;
         }

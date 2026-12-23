@@ -5,13 +5,15 @@
 // RecompFrontend's own option starts at 0 and speaks of Zelda's items, so the tab leaves its own out and adds this one.
 // At 0 the camera is the console's and the cursor isn't held in the window. It leaves out Rumble Strength and Gyro
 // Sensitivity: the game has no Rumble Pak support (no osMotor in its code, no "Rumble Pak" in its ROM) and nothing in
-// it reads the gyro, so each would change nothing.
+// it reads the gyro, so each would change nothing. The Graphics tab also takes the stereoscopic 3D options
+// (src/game/stereo.cpp).
 
 #include <filesystem>
 
 #include "recompui/config.h"
 #include "util/file.h"
 #include "rayman2.h"
+#include "stereo.hpp"
 
 void r2::init_config() {
     std::filesystem::path app_dir = recompui::file::get_app_folder_path();
@@ -33,8 +35,17 @@ void r2::init_config() {
         50.0
     );
     recompui::config::create_controls_tab();
-    recompui::config::create_graphics_tab();
+    recomp::config::Config& graphics = recompui::config::create_graphics_tab();
+#ifndef __EMSCRIPTEN__
+    // Not on the web page: its RT64 has no shader to pack two eyes into one frame.
+    r2::stereo::add_graphics_options(graphics);
+#endif
     recompui::config::create_sound_tab();
     recompui::config::create_mods_tab();
     recompui::config::finalize();
+
+    // The saved stereo settings, to the renderer before the first frame.
+#ifndef __EMSCRIPTEN__
+    r2::stereo::push_config_to_renderer();
+#endif
 }

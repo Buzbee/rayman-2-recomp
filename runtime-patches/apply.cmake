@@ -1,4 +1,4 @@
-# Patches lib/rt64, lib/N64ModernRuntime and lib/RecompFrontend: N64Recomp-browser's patches/ (its apply.cmake), then
+# Patches lib/rt64 (and plume, its own submodule), lib/N64ModernRuntime and lib/RecompFrontend: N64Recomp-browser's patches/ (its apply.cmake), then
 # this game's own changes to them on top, runtime-patches/<project>-<n>-*.patch in order of name (README.md here).
 # Doing it again changes nothing.
 #
@@ -10,6 +10,15 @@
 #   include(runtime-patches/apply.cmake)          and r2_apply_patches() (CMakeLists.txt)
 
 set(R2_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
+# The folder a patch's project is in: plume is rt64's own submodule, the others are in lib/.
+function(r2_project_dir root project out)
+    if (project STREQUAL "plume")
+        set(${out} "${root}/lib/rt64/src/contrib/plume" PARENT_SCOPE)
+    else()
+        set(${out} "${root}/lib/${project}" PARENT_SCOPE)
+    endif()
+endfunction()
+
 include("${R2_ROOT}/lib/N64Recomp-browser/patches/apply.cmake")
 
 function(r2_apply_patches)
@@ -20,8 +29,9 @@ function(r2_apply_patches)
     foreach (patch IN LISTS patches)
         get_filename_component(name "${patch}" NAME)
         string(REGEX REPLACE "-[0-9]+-.*" "" project "${name}")
+        r2_project_dir("${root}" "${project}" project_dir)
         execute_process(COMMAND git apply --whitespace=nowarn --reverse "${patch}"
-            WORKING_DIRECTORY "${root}/lib/${project}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
+            WORKING_DIRECTORY "${project_dir}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
     endforeach()
     list(REVERSE patches)
 
@@ -30,10 +40,11 @@ function(r2_apply_patches)
     foreach (patch IN LISTS patches)
         get_filename_component(name "${patch}" NAME)
         string(REGEX REPLACE "-[0-9]+-.*" "" project "${name}")
+        r2_project_dir("${root}" "${project}" project_dir)
         execute_process(COMMAND git apply --whitespace=nowarn "${patch}"
-            WORKING_DIRECTORY "${root}/lib/${project}" RESULT_VARIABLE result ERROR_VARIABLE error)
+            WORKING_DIRECTORY "${project_dir}" RESULT_VARIABLE result ERROR_VARIABLE error)
         if (NOT result EQUAL 0)
-            message(FATAL_ERROR "${name} doesn't apply to lib/${project}:\n${error}")
+            message(FATAL_ERROR "${name} doesn't apply to ${project_dir}:\n${error}")
         endif()
     endforeach()
 endfunction()

@@ -22,3 +22,16 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
   it is. Its rotation was always interpolated, so in the Woods of Light's opening shake, where every world matrix turns
   back and forth each frame, the level's mesh, its origin far from its ground, swung about that origin in the frames
   between and most of the ground left the picture.
+- `rt64-4-stereoscopic-3d.patch`: stereoscopic 3D, from Super Mario 64: Recompiled's (its `rt64-0001`), made over this
+  game's `rt64-1` and `rt64-3`: a second pass per frame for the other eye, the per-eye projections (a perspective one is
+  the world and gets the full shift, an orthographic one is the HUD), the compose paths for each packing, and the
+  depth sampling Auto Convergence reads. Its Leia SR path loads `sm64_leia_sr.dll` from the program's folder, which this
+  game doesn't ship, so Leia SR isn't an option here and would show side by side.
+- `rt64-5-stereo-right-eye-fallback.patch`: a frame with no interpolation target draws the right eye into the last color
+  image it drew, so that eye isn't left empty (the first frames after a start, some screens).
+- `rt64-6-stereo-fallback-shown-image.patch`: the image that fallback draws the right eye into is the one the present
+  shows as the left eye.
+- `plume-1-image-to-buffer-readback.patch`: a texture-to-buffer copy on Vulkan and D3D12, which Auto Convergence reads
+  the depth with (plume is rt64's own submodule, `lib/rt64/src/contrib/plume`).
+- `RecompFrontend-1-stereoscopic-3d.patch`: the stereoscopic 3D settings reach the renderer
+  (`recompui::renderer::set_stereo_config`), the menu is shown in both halves of a split screen, and its mouse follows.

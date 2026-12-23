@@ -234,6 +234,10 @@ target_sources(Rayman2Recompiled PRIVATE
     ${CMAKE_SOURCE_DIR}/src/game/transition.cpp
     ${CMAKE_SOURCE_DIR}/src/game/widescreen.cpp
 )
+if (NOT EMSCRIPTEN)
+    # Stereoscopic 3D's options (RT64 has no shader to pack two eyes on the web page).
+    target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/stereo.cpp)
+endif()
 if (R2_PATCHES)
     target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/main/register_patches.cpp)
     # register_patches.cpp includes the patches' section table, which the command above writes in the middle of a

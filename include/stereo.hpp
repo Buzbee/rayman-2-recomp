@@ -1,0 +1,25 @@
+#ifndef __R2_STEREO_HPP__
+#define __R2_STEREO_HPP__
+
+#include "librecomp/config.hpp"
+
+// Stereoscopic 3D (stereo.cpp): the options on the Graphics tab, and what the game needs of them.
+namespace r2::stereo {
+    // Adds the stereoscopic 3D options to the graphics tab. Call between create_graphics_tab() and
+    // recompui::config::finalize().
+    void add_graphics_options(recomp::config::Config &config);
+
+    // Sends the current settings to the renderer. Call once after finalize() so the saved settings apply from the first
+    // frame.
+    void push_config_to_renderer();
+
+    // The hotkeys: Ctrl or Alt with the arrows and Page Up and Page Down. Call once a frame.
+    void poll_hotkeys();
+
+    // The aspect ratio RT64 draws each eye at for a window of this size, the one the game's widescreen code has to
+    // match: half the window's width with SbS (Full), the window's capped at 16:9 with the other stereo modes, and the
+    // window's own with Stereoscopic 3D Off. Safe to call from any thread.
+    float eye_aspect_ratio(int window_width, int window_height);
+}
+
+#endif

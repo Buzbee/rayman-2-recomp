@@ -48,6 +48,7 @@
 #include "recompinput/profiles.h"
 
 #include "rayman2.h"
+#include "stereo.hpp"
 #include "librecomp/game.hpp"
 #include "librecomp/mods.hpp"
 #include "librecomp/helpers.hpp"
@@ -163,6 +164,9 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
 
 void update_gfx(void*) {
     recompinput::handle_events();
+#ifndef __EMSCRIPTEN__
+    r2::stereo::poll_hotkeys();
+#endif
 }
 
 static SDL_AudioCVT audio_convert;

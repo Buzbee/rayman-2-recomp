@@ -174,3 +174,14 @@ finding that explains the game's code goes here or beside that code.
   `tools/survey.js` on the page. Start held at that check opens the Controller Pak manager (Saves), as on a console,
   where the game stands for good, its sound silent and its level never "menu", and a press every 1.5 s from the start
   of the boot met the check in about one boot of 13. The check comes 1.5-15 s into the boot, later on a busy host.
+- **Stereoscopic 3D.** RT64 draws the frame twice (`runtime-patches/rt64-4-*`) and decides by each projection which of the
+  two it is: a perspective one is the world and is shifted for the eye, an orthographic one is the HUD, the menus and the
+  transitions and goes where HUD Depth says. The game tells it nothing, as the game builds its projections from the
+  camera and a bare perspective (The camera): so nothing here marks a sky, and a sky drawn with a perspective projection
+  is shifted as the world is. `src/game/stereo.cpp` has the options, the hotkeys and the eye's aspect ratio, which
+  `widescreen.cpp` takes for Expand (RT64 draws each eye at its own shape: half the window's with SbS Full, the window's
+  capped at 16:9 with the others). Leia SR isn't offered: its SDK binding is a DLL of Super Mario 64: Recompiled's. The
+  object culling isn't widened for the eyes' offset (that game's `recomp_get_stereo_cull_margin`): an object near the
+  screen's edge can be culled while the other eye still sees it. Written without running the game; what it looks like
+  with this game's interpolation (`rt64-1`) has not been seen.
+
