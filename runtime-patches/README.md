@@ -35,3 +35,7 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
   the depth with (plume is rt64's own submodule, `lib/rt64/src/contrib/plume`).
 - `RecompFrontend-1-stereoscopic-3d.patch`: the stereoscopic 3D settings reach the renderer
   (`recompui::renderer::set_stereo_config`), the menu is shown in both halves of a split screen, and its mouse follows.
+- `RecompFrontend-2-launcher-hover.patch`: the launcher menu lets go of the mouse hover when the controller takes over, so two
+  options no longer look selected (the cursor hasn't moved, so RmlUi still has the element under it hovered while the
+  focus moves on).
+
