@@ -234,6 +234,10 @@ target_sources(Rayman2Recompiled PRIVATE
     ${CMAKE_SOURCE_DIR}/src/game/transition.cpp
     ${CMAKE_SOURCE_DIR}/src/game/widescreen.cpp
 )
+if (NOT EMSCRIPTEN)
+    # GLideN64 texture packs (.htc, .hts), converted when the player agrees (not on the web page: no mods folder).
+    target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/gliden64_packs.cpp)
+endif()
 if (R2_PATCHES)
     target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/main/register_patches.cpp)
     # register_patches.cpp includes the patches' section table, which the command above writes in the middle of a

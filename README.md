@@ -60,7 +60,14 @@ in its `rt64.json`, needs no dumped textures: RT64 works out each texture's Rice
 (`RAYMAN 2#0123ABCD#x#x_all.png`), for packs made from old `.htc` caches, which don't record them. Entries listed in
 `rt64.json` come first.
 
-The scripts in [`tools/texture_packs/`](tools/texture_packs/) make such packs from a GLideN64 `.htc` cache (the old
+A GLideN64 pack (a `.htc` cache, old or current, or a `.hts` storage) needs no tool: install it from the Mods menu
+(Install Mods, or drop the file onto the menu) or put it in the `mods` folder. When the launcher opens, or the Mods
+menu is refreshed, a prompt asks whether to convert it, whether to upscale it (None, 2x or 4x with a bicubic filter, 4x
+being large) and whether to make a folder or an `.rtz`, then converts it once and turns it on like any mod. An older
+`.htc`, which doesn't record each texture's format and size, becomes a larger pack that matches any. It can't be done
+while a game is running.
+
+The scripts in [`tools/texture_packs/`](tools/texture_packs/) make such packs from the command line from a GLideN64 `.htc` cache (the old
 format or the current one) or a zip of Rice-named PNGs, optionally upscaled 4x with
 [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (its `realesrgan-ncnn-vulkan` program), with only Python's
 standard library:

@@ -25,4 +25,8 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `rt64-7-rice-hash-live-matching.patch`: RT64 works out a texture's GLideN64 (Rice) name as the game loads it, and finds a
   pack's replacement by it when the pack's `rt64.json` has `"autoPath": "rice"`, so a pack made for GLideN64 needs no
   dumped textures. From Banjo-Tooie Recompiled's, made over this game's `rt64-1` and `rt64-3`.
+- `RecompFrontend-5-game-file-extensions.patch`: a file the game handles itself, here a GLideN64 `.htc` or `.hts`, is
+  copied into the mods folder as it is by the Mods menu's installer (`recompui::register_mod_file_extension`), where it
+  rejected anything but a zip ("is not a valid zip or mod"), and the game is called before the menu rescans the mods
+  folder (`register_mod_scan_callback`), where it starts converting a new pack.
 

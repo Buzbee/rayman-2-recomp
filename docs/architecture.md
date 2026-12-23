@@ -179,4 +179,7 @@ finding that explains the game's code goes here or beside that code.
   loads (the replacement database's `autoPath: rice`) and the pack needs nothing dumped. The hash is the game-independent
   one of Rice and GLideN64, over the texture's bytes and palette; `tools/texture_packs/` converts the packs. Written
   without running the game: whether a Rice name matches a Rayman 2 texture has not been seen.
+  `src/game/gliden64_packs.cpp` takes a `.htc` or `.hts` straight from the Mods menu (RecompFrontend's installer copies it
+  in, `RecompFrontend-5-*`) and converts it, when the player agrees, into a Rice-named PNG pack with an `rt64.json` whose
+  auto path is Rice, on worker threads with the progress on the main thread; its header has the file formats.
 
