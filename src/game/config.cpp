@@ -6,7 +6,7 @@
 // At 0 the camera is the console's and the cursor isn't held in the window. It leaves out Rumble Strength and Gyro
 // Sensitivity: the game has no Rumble Pak support (no osMotor in its code, no "Rumble Pak" in its ROM) and nothing in
 // it reads the gyro, so each would change nothing. The Graphics tab also takes the stereoscopic 3D options
-// (src/game/stereo.cpp).
+// (src/game/stereo.cpp) and the save state options (src/game/save_states.cpp).
 
 #include <filesystem>
 
@@ -14,6 +14,7 @@
 #include "util/file.h"
 #include "rayman2.h"
 #include "stereo.hpp"
+#include "save_states.hpp"
 
 void r2::init_config() {
     std::filesystem::path app_dir = recompui::file::get_app_folder_path();
@@ -39,6 +40,8 @@ void r2::init_config() {
 #ifndef __EMSCRIPTEN__
     // Not on the web page: its RT64 has no shader to pack two eyes into one frame.
     r2::stereo::add_graphics_options(graphics);
+    // Save states, on the Controls tab's hotkeys (the web page has no folder to keep them in).
+    r2::save_states::add_graphics_options(graphics);
 #endif
     recompui::config::create_sound_tab();
     recompui::config::create_mods_tab();

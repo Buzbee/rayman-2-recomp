@@ -236,7 +236,9 @@ target_sources(Rayman2Recompiled PRIVATE
 )
 if (NOT EMSCRIPTEN)
     # Stereoscopic 3D's options (RT64 has no shader to pack two eyes on the web page).
-    target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/stereo.cpp)
+    target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/stereo.cpp
+        ${CMAKE_SOURCE_DIR}/src/game/save_states.cpp
+        ${CMAKE_SOURCE_DIR}/src/game/notices.cpp)
 endif()
 if (R2_PATCHES)
     target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/main/register_patches.cpp)

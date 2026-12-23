@@ -48,6 +48,8 @@
 #include "recompinput/profiles.h"
 
 #include "rayman2.h"
+#include "save_states.hpp"
+#include "notices.hpp"
 #include "stereo.hpp"
 #include "librecomp/game.hpp"
 #include "librecomp/mods.hpp"
@@ -166,6 +168,8 @@ void update_gfx(void*) {
     recompinput::handle_events();
 #ifndef __EMSCRIPTEN__
     r2::stereo::poll_hotkeys();
+    r2::save_states::poll();
+    r2::notices::update();
 #endif
 }
 
@@ -671,6 +675,10 @@ int main(int argc, char** argv) {
     cfg.error_handling_callbacks = error_handling_callbacks;
     cfg.threads_callbacks = { .get_game_thread_name = game_thread_name };
     recomp::start(cfg);
+
+#ifndef __EMSCRIPTEN__
+    r2::save_states::wait_for_writes();
+#endif
 
 #ifndef __EMSCRIPTEN__
     NFD_Quit();

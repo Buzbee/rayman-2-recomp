@@ -63,6 +63,16 @@ display. Ctrl or Alt with the arrows and Page Up and Page Down change the separa
 while you play. It roughly doubles the GPU's work and turns MSAA off. It isn't on the web page. It plays as the console does with it Off. The rendering is Super Mario
 64: Recompiled's (`runtime-patches/`), and the game's own part is `src/game/stereo.cpp`.
 
+## Save states
+
+An option, Original (off) by default (Settings > Graphics > Save States): Save State, Load State and Next Save State Slot
+are bound in Settings > Controls > Hotkeys, F5, F7 and F6 by default, and on a controller both triggers save, both bumpers
+load and the left stick's click with the D-pad right picks the next slot (9 slots). Binding both controller slots of an
+action makes a two-button combo, pressed together or with the first held (Graphics: the three combo options). A state
+is a file in the `savestates` folder beside the settings; it holds the game's memory, its threads and its clock, not the
+game's own save file. Save State Notifications turns off the lines saying one was saved or loaded. It isn't on the web
+page. The runtime's part is `runtime-patches/`, the game's own `src/game/save_states.cpp`.
+
 ## License
 
 GPL-3.0 (`LICENSE`), as the recompilations it follows.

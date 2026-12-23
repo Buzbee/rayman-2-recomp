@@ -38,4 +38,11 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `RecompFrontend-2-launcher-hover.patch`: the launcher menu lets go of the mouse hover when the controller takes over, so two
   options no longer look selected (the cursor hasn't moved, so RmlUi still has the element under it hovered while the
   focus moves on).
-
+- `N64ModernRuntime-2-save-states.patch`: the runtime takes a save state at a safe point, when every game thread but the
+  running one waits, and loads one where every thread is where it was in the state (ultramodern/save_states.hpp tells how);
+  with the graphics queue and the RSP's done message kept in step so a load doesn't leave the game waiting.
+- `N64ModernRuntime-3-save-states-patch-memory.patch`: the patches' memory past the game's 8 MB (what the interpolation
+  and the other patches keep) is in a state too.
+- `RecompFrontend-3-save-state-hotkeys.patch`: Save State, Load State and Next Save State Slot in the Controls tab's
+  Hotkeys section (F5, F7 and F6 by default), the controller's two binding slots of each making a combo.
+- `RecompFrontend-4-extra-controller-buttons.patch`: the stick clicks and the D-pad can be bound for those combos.
