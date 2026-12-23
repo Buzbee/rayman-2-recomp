@@ -52,6 +52,28 @@ On Linux the same lines take `clang` and `clang++` in place of `clang-cl`, and t
 `syms/` is written from the ROM by `tools/gen_syms.py` (its header says how; it needs spimdisasm and n64sym's
 signatures). Only a change to how it finds functions needs it again.
 
+## Texture packs
+
+Packs go in the `mods` folder as `.rtz` files. A pack whose textures have GLideN64 (Rice) names, with `"autoPath": "rice"`
+in its `rt64.json`, needs no dumped textures: RT64 works out each texture's Rice name as the game loads it
+(`runtime-patches/rt64-7-rice-hash-live-matching.patch`). An `x` in place of both the format and the size matches any
+(`RAYMAN 2#0123ABCD#x#x_all.png`), for packs made from old `.htc` caches, which don't record them. Entries listed in
+`rt64.json` come first.
+
+The scripts in [`tools/texture_packs/`](tools/texture_packs/) make such packs from a GLideN64 `.htc` cache (the old
+format or the current one) or a zip of Rice-named PNGs, optionally upscaled 4x with
+[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (its `realesrgan-ncnn-vulkan` program), with only Python's
+standard library:
+
+```bash
+python tools/texture_packs/htc_to_rtz.py pack.htc output.rtz [path/to/realesrgan-ncnn-vulkan]
+python tools/texture_packs/zip_to_rtz.py pack.zip output.rtz [path/to/realesrgan-ncnn-vulkan]
+python tools/texture_packs/old_htc_to_pack.py pack.htc "output folder"   # a folder instead of an .rtz
+python tools/texture_packs/upscale_pack.py "pack folder" "new folder" path/to/realesrgan-ncnn-vulkan
+```
+
+The packs hold no texture of the game: they are made from a pack someone else made.
+
 ## License
 
 GPL-3.0 (`LICENSE`), as the recompilations it follows.

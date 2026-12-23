@@ -22,3 +22,7 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
   it is. Its rotation was always interpolated, so in the Woods of Light's opening shake, where every world matrix turns
   back and forth each frame, the level's mesh, its origin far from its ground, swung about that origin in the frames
   between and most of the ground left the picture.
+- `rt64-7-rice-hash-live-matching.patch`: RT64 works out a texture's GLideN64 (Rice) name as the game loads it, and finds a
+  pack's replacement by it when the pack's `rt64.json` has `"autoPath": "rice"`, so a pack made for GLideN64 needs no
+  dumped textures. From Banjo-Tooie Recompiled's, made over this game's `rt64-1` and `rt64-3`.
+

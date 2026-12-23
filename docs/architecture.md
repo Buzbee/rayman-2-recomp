@@ -174,3 +174,9 @@ finding that explains the game's code goes here or beside that code.
   `tools/survey.js` on the page. Start held at that check opens the Controller Pak manager (Saves), as on a console,
   where the game stands for good, its sound silent and its level never "menu", and a press every 1.5 s from the start
   of the boot met the check in about one boot of 13. The check comes 1.5-15 s into the boot, later on a busy host.
+- **Texture packs.** RT64 finds a replacement by a hash of the texture's TMEM contents. A pack made for GLideN64 names
+  its textures by their Rice hash instead, so `runtime-patches/rt64-7-*` makes RT64 work the Rice name out as each texture
+  loads (the replacement database's `autoPath: rice`) and the pack needs nothing dumped. The hash is the game-independent
+  one of Rice and GLideN64, over the texture's bytes and palette; `tools/texture_packs/` converts the packs. Written
+  without running the game: whether a Rice name matches a Rayman 2 texture has not been seen.
+
