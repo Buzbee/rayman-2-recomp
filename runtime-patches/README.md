@@ -22,3 +22,7 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
   it is. Its rotation was always interpolated, so in the Woods of Light's opening shake, where every world matrix turns
   back and forth each frame, the level's mesh, its origin far from its ground, swung about that origin in the frames
   between and most of the ground left the picture.
+- `RecompFrontend-2-launcher-hover.patch`: the launcher menu lets go of the mouse hover when the controller takes over, so two
+  options no longer look selected (the cursor hasn't moved, so RmlUi still has the element under it hovered while the
+  focus moves on).
+
