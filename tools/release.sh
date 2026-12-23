@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Builds the desktop program's release, for Windows and for Linux, and publishes both as one GitHub release. CI has no
-# ROM (none is ever uploaded), so it can't recompile the game; a release is built where the ROM is, from
-# roms/rayman2.us.z64, and holds nothing from it: the player picks theirs with Load ROM.
+# Builds the desktop program's release, for Windows and for Linux, and publishes both as one GitHub release. ci.yml has no
+# ROM, so it can't recompile the game; a release is built where the ROM is, from roms/rayman2.us.z64, and holds nothing
+# from it: the player picks theirs with Load ROM. That is here, or in .github/workflows/release.yml, which builds the same
+# two files from a ROM it reads from a private repository (its header says how) when a version tag is pushed.
 #
 #     tools/release.sh windows   # Git Bash on Windows, with the README's toolchain: out/<name>-windows-x64.zip
 #     tools/release.sh linux     # Linux with Docker: out/<name>-linux-x64.tar.gz
@@ -114,8 +115,9 @@ windows)
     cp "$build/Rayman2Recompiled.pdb" "$stage.pdb"
     echo "$commit" > "$stage.pdb.commit"
     cp -r assets "$stage"/
-    # CMake's own zip, so packing needs nothing the build doesn't.
-    (cd out && cmake -E tar cf "$name-windows-x64.zip" --format=zip "$name-windows-x64")
+    # CMake's own zip, so packing needs nothing the build doesn't. The files sit at the zip's root: Windows' Extract All
+    # makes the folder named after the zip, so a folder inside the zip would unpack as <name>/<name>/.
+    (cd "$stage" && cmake -E tar cf "../$name-windows-x64.zip" --format=zip -- *)
     echo "$commit" > "$stage.zip.commit"
     echo "$stage.zip ($(du -h "$stage.zip" | cut -f1))"
     ;;
