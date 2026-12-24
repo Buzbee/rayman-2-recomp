@@ -239,6 +239,8 @@ if (NOT EMSCRIPTEN)
     target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/stereo.cpp
         ${CMAKE_SOURCE_DIR}/src/game/save_states.cpp
         ${CMAKE_SOURCE_DIR}/src/game/notices.cpp)
+    # GLideN64 texture packs (.htc, .hts), converted when the player agrees (not on the web page: no mods folder).
+    target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/game/gliden64_packs.cpp)
 endif()
 if (R2_PATCHES)
     target_sources(Rayman2Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/src/main/register_patches.cpp)
