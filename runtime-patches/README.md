@@ -48,3 +48,13 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `RecompFrontend-4-extra-controller-buttons.patch`: the stick clicks and the D-pad can be bound for those combos.
 - `rt64-8-leia-sr-dll-name.patch`: the Leia SR weaver's DLL and its C ABI are named for this game (`rayman2_leia_sr.dll`,
   `rayman2_leia_sr_get_api`) instead of Super Mario 64's, so the two games' DLLs can't be mixed up.
+- `rt64-7-rice-hash-live-matching.patch`: RT64 works out a texture's GLideN64 (Rice) name as the game loads it, and finds a
+  pack's replacement by it when the pack's `rt64.json` has `"autoPath": "rice"`, so a pack made for GLideN64 needs no
+  dumped textures. From Banjo-Tooie Recompiled's, made over this game's `rt64-1` and `rt64-3`.
+- `RecompFrontend-5-game-file-extensions.patch`: a file the game handles itself, here a GLideN64 `.htc` or `.hts`, is
+  copied into the mods folder as it is by the Mods menu's installer (`recompui::register_mod_file_extension`), where it
+  rejected anything but a zip ("is not a valid zip or mod"), and the game is called before the menu rescans the mods
+  folder (`register_mod_scan_callback`), where it starts converting a new pack.
+- `rt64-9-stereo-right-eye-current.patch`: a frame whose workload ran no right-eye pass (the first screens after a start, a
+  screen drawn without a workload stereo can draw again) is shown with the left eye in both halves, instead of the right
+  eye's stale or empty image.
