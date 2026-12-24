@@ -3,6 +3,7 @@
 // the mouse's motion to mouse_look.cpp.
 
 #include <cstdio>
+#include <cstdlib>
 #include "crash_report.h"
 #include <cstring>
 #include <cassert>
