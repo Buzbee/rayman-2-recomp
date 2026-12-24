@@ -58,3 +58,6 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `rt64-9-stereo-right-eye-current.patch`: a frame whose workload ran no right-eye pass (the first screens after a start, a
   screen drawn without a workload stereo can draw again) is shown with the left eye in both halves, instead of the right
   eye's stale or empty image.
+- `rt64-10-stereo-left-only-for-cpu-framebuffers.patch`: a picture the CPU wrote (the game's own framebuffer, as the first title
+  screens, or a framebuffer it wrote into, as a transition) is shown with the left eye in both halves: the right eye's
+  pass doesn't have those writes and showed black.

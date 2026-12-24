@@ -1,0 +1,38 @@
+diff --git a/src/hle/rt64_present_queue.cpp b/src/hle/rt64_present_queue.cpp
+--- a/src/hle/rt64_present_queue.cpp
++++ b/src/hle/rt64_present_queue.cpp
+@@ -185,6 +185,9 @@
+         int32_t framesToPresent = 1;
+         bool shownAgain = false;
+         bool lockedWorkloadMutex = false;
++        // The left eye's picture is not one of the workload's (the CPU's own framebuffer, or one the CPU wrote into): the right
++        // eye's pass has none of those writes, so stereoscopic 3D shows the left eye in both halves.
++        bool stereoLeftOnly = false;
+ #   if RT64_GAME_FRAME_WORKLOADS
+         // The counters are taken under the lock the workload thread switches them under, and held until this present ends
+         // (InterpolatedFrameCounters::inUse).
+@@ -293,6 +296,7 @@
+                         cpuChangedPresentFb = true;
+                     }
+                 }
++                stereoLeftOnly = stereoLeftOnly || cpuChangedPresentFb;
+ 
+                 if (presentFb->interpolationEnabled && !cpuChangedPresentFb) {
+                     // A frame whose frames a present has shown is shown again by none (InterpolatedFrameCounters::shown).
+@@ -347,6 +351,7 @@
+             else {
+                 uint32_t fbAddress = present.screenVI.fbAddress();
+ 
++                stereoLeftOnly = true;
+                 // Use a scratch framebuffer to upload the RAM to the render target.
+                 hlslpp::uint2 fbSize = present.screenVI.fbSize();
+                 scratchFb.addressStart = fbAddress;
+@@ -515,7 +520,7 @@
+                             rightTarget = ext.sharedResources->stereoRightColorTarget.get();
+                         }
+                         // A frame whose workload ran no right-eye pass left that eye's image stale or empty: both halves show the left eye.
+-                        if (!ext.sharedResources->stereoRightCurrent.load()) {
++                        if (stereoLeftOnly || !ext.sharedResources->stereoRightCurrent.load()) {
+                             rightTarget = nullptr;
+                         }
+                         if (rightTarget != nullptr) {
