@@ -1,0 +1,131 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -541,7 +541,7 @@
+ 
+ if (WIN32)
+     # The Leia SR present path (hle/rt64_present_queue.cpp). The SR SDK binding lives in
+-    # sm64_leia_sr.dll, which is loaded at run time, so nothing here links the SDK.
++    # rayman2_leia_sr.dll, which is loaded at run time, so nothing here links the SDK.
+     target_compile_definitions(rt64 PRIVATE LEIASR_SUPPORTED)
+ endif()
+ 
+diff --git a/src/hle/rt64_present_queue.cpp b/src/hle/rt64_present_queue.cpp
+--- a/src/hle/rt64_present_queue.cpp
++++ b/src/hle/rt64_present_queue.cpp
+@@ -590,7 +590,7 @@
+                             (ext.createdGraphicsAPI == UserConfiguration::GraphicsAPI::D3D12) &&
+                             (ext.appWindow != nullptr) && (ext.appWindow->windowHandle != nullptr)) {
+                             // The weave is submitted on its own command lists by
+-                            // sm64_leia_sr.dll (rt64_leiasr_weaver), so neither RT64
++                            // rayman2_leia_sr.dll (rt64_leiasr_weaver), so neither RT64
+                             // nor the game links the SR SDK. The first attempt loads the
+                             // module and creates the weaver; a failure (no DLL, no SR
+                             // Platform or display) is latched there and the frame is
+@@ -706,7 +706,7 @@
+ 
+                                 // 3. Hand the pair to the weaver in a shader-readable state and
+                                 //    its output as a cleared render target, then submit everything
+-                                //    so far: the weave, which sm64_leia_sr.dll submits on this
++                                //    so far: the weave, which rayman2_leia_sr.dll submits on this
+                                 //    same queue, runs after it. Weaving straight into the acquired
+                                 //    swap chain image is avoided on purpose: on an SR panel the
+                                 //    display mode switch can invalidate it mid-frame.
+diff --git a/src/render/rt64_leiasr_abi.h b/src/render/rt64_leiasr_abi.h
+--- a/src/render/rt64_leiasr_abi.h
++++ b/src/render/rt64_leiasr_abi.h
+@@ -6,20 +6,20 @@
+ 
+ #include <cstdint>
+ 
+-// the C ABI between RT64 and sm64_leia_sr.dll, the optional loader that binds
++// the C ABI between RT64 and rayman2_leia_sr.dll, the optional loader that binds
+ // Leia's SR (Simulated Reality) SDK. The DLL is built separately (host/leia) against the
+ // proprietary SDK and loaded at run time, so RT64 and the game executable carry no SR
+ // imports at all: without the DLL, or without the SR Platform it delay-loads, the Leia SR
+ // mode presents the plain side-by-side pair.
+ //
+-// The DLL exports one function, sm64_leia_sr_get_api(version), returning this struct for
++// The DLL exports one function, rayman2_leia_sr_get_api(version), returning this struct for
+ // the version it implements and null otherwise. Both sides must agree on the layout; bump the
+ // version on any change.
+ 
+-#define SM64_LEIA_SR_ABI_VERSION 1
+-#define SM64_LEIA_SR_GET_API "sm64_leia_sr_get_api"
++#define RAYMAN2_LEIA_SR_ABI_VERSION 1
++#define RAYMAN2_LEIA_SR_GET_API "rayman2_leia_sr_get_api"
+ 
+-struct sm64_leia_sr_api_v1 {
++struct rayman2_leia_sr_api_v1 {
+     uint32_t version;
+     uint32_t pad;
+ 
+@@ -40,4 +40,4 @@
+     void (*destroy)(void *handle);
+ };
+ 
+-typedef const void *(*sm64_leia_sr_get_api_fn)(uint32_t version);
++typedef const void *(*rayman2_leia_sr_get_api_fn)(uint32_t version);
+diff --git a/src/render/rt64_leiasr_weaver.cpp b/src/render/rt64_leiasr_weaver.cpp
+--- a/src/render/rt64_leiasr_weaver.cpp
++++ b/src/render/rt64_leiasr_weaver.cpp
+@@ -24,7 +24,7 @@
+ namespace RT64 {
+     struct LeiaSRWeaver::State {
+         HMODULE module = nullptr;
+-        const sm64_leia_sr_api_v1 *api = nullptr;
++        const rayman2_leia_sr_api_v1 *api = nullptr;
+         void *handle = nullptr;
+         // Latched after a failure: the module, the runtime or the display isn't usable, and
+         // probing again every frame would only repeat the failure.
+@@ -36,7 +36,7 @@
+         state.unavailable = true;
+     }
+ 
+-    // sm64_leia_sr.dll is looked up next to the executable only, never on the search path.
++    // rayman2_leia_sr.dll is looked up next to the executable only, never on the search path.
+     static HMODULE loadLeiaModule() {
+         wchar_t path[MAX_PATH];
+         const DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
+@@ -47,7 +47,7 @@
+         std::wstring modulePath(path, length);
+         const size_t separator = modulePath.find_last_of(L"\\/");
+         modulePath = (separator == std::wstring::npos) ? std::wstring() : modulePath.substr(0, separator + 1);
+-        modulePath += L"sm64_leia_sr.dll";
++        modulePath += L"rayman2_leia_sr.dll";
+ 
+         // The module's own folder is searched for its dependencies (SR-lib's static code
+         // only; the SR runtime DLLs are delay-loaded from the SR Platform's install).
+@@ -82,16 +82,16 @@
+         if (state->api == nullptr) {
+             state->module = loadLeiaModule();
+             if (state->module == nullptr) {
+-                leiaLatch(*state, "sm64_leia_sr.dll isn't next to the executable");
++                leiaLatch(*state, "rayman2_leia_sr.dll isn't next to the executable");
+                 return false;
+             }
+ 
+-            const sm64_leia_sr_get_api_fn getApi = reinterpret_cast<sm64_leia_sr_get_api_fn>(reinterpret_cast<void *>(GetProcAddress(state->module, SM64_LEIA_SR_GET_API)));
+-            state->api = (getApi != nullptr) ? static_cast<const sm64_leia_sr_api_v1 *>(getApi(SM64_LEIA_SR_ABI_VERSION)) : nullptr;
++            const rayman2_leia_sr_get_api_fn getApi = reinterpret_cast<rayman2_leia_sr_get_api_fn>(reinterpret_cast<void *>(GetProcAddress(state->module, RAYMAN2_LEIA_SR_GET_API)));
++            state->api = (getApi != nullptr) ? static_cast<const rayman2_leia_sr_api_v1 *>(getApi(RAYMAN2_LEIA_SR_ABI_VERSION)) : nullptr;
+             if (state->api == nullptr) {
+                 FreeLibrary(state->module);
+                 state->module = nullptr;
+-                leiaLatch(*state, "sm64_leia_sr.dll isn't a version this build knows");
++                leiaLatch(*state, "rayman2_leia_sr.dll isn't a version this build knows");
+                 return false;
+             }
+         }
+diff --git a/src/render/rt64_leiasr_weaver.h b/src/render/rt64_leiasr_weaver.h
+--- a/src/render/rt64_leiasr_weaver.h
++++ b/src/render/rt64_leiasr_weaver.h
+@@ -9,7 +9,7 @@
+ 
+ namespace RT64 {
+     // hands RT64's side-by-side intermediate to a Leia SR (Simulated Reality)
+-    // display's weaver, through sm64_leia_sr.dll (see rt64_leiasr_abi.h). The module is
++    // display's weaver, through rayman2_leia_sr.dll (see rt64_leiasr_abi.h). The module is
+     // loaded and the weaver created once, lazily, from the present thread; a failure at any
+     // step is latched (one log line, no retry every frame) and the caller presents the plain
+     // side-by-side pair. Windows only; a no-op elsewhere.

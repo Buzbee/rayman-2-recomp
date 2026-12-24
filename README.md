@@ -56,12 +56,12 @@ signatures). Only a change to how it finds functions needs it again.
 
 An option, Off by default (Settings > Graphics): the game is drawn once for each eye and packed for the display, as
 side by side (squeezed or full), top and bottom, cross-eye, row, column or checkerboard interlaced (and row interlaced
-reversed), or red/cyan anaglyph. Stereo Separation sets the depth strength and Stereo Convergence the distance that sits
+reversed), red/cyan anaglyph, or (Windows, D3D12, SR Platform installed) Leia SR glasses-free weaving. Stereo Separation sets the depth strength and Stereo Convergence the distance that sits
 on the screen, Auto Convergence pulls the screen plane in when something would pop out too far (Comfort Target says how
 far), HUD Depth places the HUD, the dialogs and the text, and Ghost Reduction and 3D Gamma tune the picture for the
 display. Ctrl or Alt with the arrows and Page Up and Page Down change the separation, the convergence and the HUD depth
 while you play. It roughly doubles the GPU's work and turns MSAA off. It isn't on the web page. It plays as the console does with it Off. The rendering is Super Mario
-64: Recompiled's (`runtime-patches/`), and the game's own part is `src/game/stereo.cpp`.
+64: Recompiled's (`runtime-patches/`), and the game's own part is `src/game/stereo.cpp` (and `src/leia/` for Leia SR).
 
 ## Save states
 

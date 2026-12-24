@@ -4,8 +4,8 @@
 // the HUD, the menus and the transitions, which sit on the screen plane or at the HUD Depth.
 //
 // The options and their ranges are Super Mario 64: Recompiled's, without its menu scenes (Menu Depth, Menu Convergence and
-// Menu Separation are for that game's Mario head and file select) and without Leia SR, whose SDK binding is that
-// game's. With Stereoscopic 3D Off, everything here is inert: the game is drawn once, as without it.
+// Menu Separation are for that game's Mario head and file select). Leia SR (Windows) weaves the pair for a Leia Simulated
+// Reality display through rayman2_leia_sr.dll (src/leia/rayman2_leia_sr.cpp). With Stereoscopic 3D Off, everything here is inert: the game is drawn once, as without it.
 #include "stereo.hpp"
 
 #include <algorithm>
@@ -125,6 +125,9 @@ void r2::stereo::add_graphics_options(recomp::config::Config &config) {
         {StereoMode::Checkerboard, "Checkerboard", "Checker"},
         {StereoMode::Anaglyph, "Anaglyph", "Anaglyph"},
         {StereoMode::CrossEye, "CrossEye", "Cross-eye"},
+#ifdef _WIN32
+        {StereoMode::LeiaSR, "LeiaSR", "Leia SR"},
+#endif
     };
     config.add_enum_option(
         keys::mode,
@@ -135,6 +138,10 @@ void r2::stereo::add_graphics_options(recomp::config::Config &config) {
         "<recomp-color primary>RowInt</recomp-color>, <recomp-color primary>ColInt</recomp-color> and <recomp-color primary>Checker</recomp-color> alternate the eyes per row, column or pixel cell for passive 3D displays, and work best at the display's native resolution. <recomp-color primary>RowInt Rev.</recomp-color> is RowInt with the eyes swapped, for a passive display (or glasses) that shows the depth inside out. "
         "<recomp-color primary>Anaglyph</recomp-color> is for red/cyan glasses. "
         "<recomp-color primary>Cross-eye</recomp-color> is side by side with the eyes swapped, for free viewing by crossing your eyes (X-view)."
+#ifdef _WIN32
+        " <recomp-color primary>Leia SR</recomp-color> weaves the two views for a Leia Simulated Reality display, which needs the SR Platform installed, "
+        "<recomp-color primary>rayman2_leia_sr.dll</recomp-color> next to the game and the <recomp-color primary>D3D12</recomp-color> graphics API; without them it shows side by side."
+#endif
         "<br /><br />Stereo rendering roughly doubles GPU cost. MSAA is turned off while stereo is on.",
         mode_options,
         StereoMode::Off

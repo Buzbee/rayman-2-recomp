@@ -25,8 +25,8 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `rt64-4-stereoscopic-3d.patch`: stereoscopic 3D, from Super Mario 64: Recompiled's (its `rt64-0001`), made over this
   game's `rt64-1` and `rt64-3`: a second pass per frame for the other eye, the per-eye projections (a perspective one is
   the world and gets the full shift, an orthographic one is the HUD), the compose paths for each packing, and the
-  depth sampling Auto Convergence reads. Its Leia SR path loads `sm64_leia_sr.dll` from the program's folder, which this
-  game doesn't ship, so Leia SR isn't an option here and would show side by side.
+  depth sampling Auto Convergence reads. Its Leia SR path loads a weaver DLL from the program's folder (`rayman2_leia_sr.dll` after
+  `rt64-8`, built from `src/leia/rayman2_leia_sr.cpp` against `lib/SR-lib`).
 - `rt64-5-stereo-right-eye-fallback.patch`: a frame with no interpolation target draws the right eye into the last color
   image it drew, so that eye isn't left empty (the first frames after a start, some screens).
 - `rt64-6-stereo-fallback-shown-image.patch`: the image that fallback draws the right eye into is the one the present
@@ -46,3 +46,5 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `RecompFrontend-3-save-state-hotkeys.patch`: Save State, Load State and Next Save State Slot in the Controls tab's
   Hotkeys section (F5, F7 and F6 by default), the controller's two binding slots of each making a combo.
 - `RecompFrontend-4-extra-controller-buttons.patch`: the stick clicks and the D-pad can be bound for those combos.
+- `rt64-8-leia-sr-dll-name.patch`: the Leia SR weaver's DLL and its C ABI are named for this game (`rayman2_leia_sr.dll`,
+  `rayman2_leia_sr_get_api`) instead of Super Mario 64's, so the two games' DLLs can't be mixed up.

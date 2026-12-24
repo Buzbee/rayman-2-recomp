@@ -180,7 +180,7 @@ finding that explains the game's code goes here or beside that code.
   camera and a bare perspective (The camera): so nothing here marks a sky, and a sky drawn with a perspective projection
   is shifted as the world is. `src/game/stereo.cpp` has the options, the hotkeys and the eye's aspect ratio, which
   `widescreen.cpp` takes for Expand (RT64 draws each eye at its own shape: half the window's with SbS Full, the window's
-  capped at 16:9 with the others). Leia SR isn't offered: its SDK binding is a DLL of Super Mario 64: Recompiled's. The
+  capped at 16:9 with the others). Leia SR (Windows) is offered: RT64 loads `rayman2_leia_sr.dll` from next to the executable (`src/leia/rayman2_leia_sr.cpp`, built against `lib/SR-lib` when it's there; without the DLL or the SR Platform the mode shows side by side). The
   object culling isn't widened for the eyes' offset (that game's `recomp_get_stereo_cull_margin`): an object near the
   screen's edge can be culled while the other eye still sees it. Written without running the game; what it looks like
   with this game's interpolation (`rt64-1`) has not been seen.

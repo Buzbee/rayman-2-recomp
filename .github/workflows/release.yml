@@ -145,6 +145,8 @@ jobs:
           stage="out/$name"
           mkdir -p "$stage"
           cp "$build"/{Rayman2Recompiled.exe,SDL2.dll,dxil.dll,dxcompiler.dll} recompcontrollerdb.txt recomplauncher.json LICENSE "$stage"/
+          # The Leia SR weaver binding, loaded at run time (absent where SR-lib wasn't built).
+          if [ -e "$build/rayman2_leia_sr.dll" ]; then cp "$build/rayman2_leia_sr.dll" "$stage"/; fi
           cp "$build/Rayman2Recompiled.pdb" "out/$name.pdb"
           cp -r assets "$stage"/
           # The files sit at the zip's root: Windows' Extract All makes the folder named after the zip, so a folder

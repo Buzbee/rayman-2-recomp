@@ -248,6 +248,25 @@ if (R2_PATCHES)
         OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/RecompiledPatches/recomp_overlays.inl)
 endif()
 
+# Leia SR (Simulated Reality) glasses-free output. The SDK binding is rayman2_leia_sr.dll (src/leia/rayman2_leia_sr.cpp), which
+# RT64 loads at run time from next to the executable: neither the executable nor RT64 links anything of the SDK. It is
+# built against lib/SR-lib (the SDK's CMake package: import libraries only, the SR runtime stays in the player's SR
+# Platform install) and delay-loads the SR DLLs, so it loads, and fails its create() cleanly, on machines without the
+# SR Platform. Windows only; without lib/SR-lib no DLL is built, and the Leia SR mode presents a plain side-by-side pair.
+if (WIN32 AND EXISTS "${CMAKE_SOURCE_DIR}/lib/SR-lib/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/lib/SR-lib ${CMAKE_BINARY_DIR}/SR-lib)
+endif()
+if (SRLIB_FOUND)
+    add_library(rayman2_leia_sr SHARED ${CMAKE_SOURCE_DIR}/src/leia/rayman2_leia_sr.cpp)
+    target_include_directories(rayman2_leia_sr PRIVATE ${CMAKE_SOURCE_DIR}/lib/rt64/src)
+    target_link_libraries(rayman2_leia_sr PRIVATE SRLib::SR d3d12)
+    target_compile_definitions(rayman2_leia_sr PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    srlib_apply_delayload(rayman2_leia_sr)
+    # Built with the game: it lands next to the executable, where RT64 looks for it.
+    add_dependencies(Rayman2Recompiled rayman2_leia_sr)
+    set_target_properties(rayman2_leia_sr PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+endif()
+
 target_include_directories(Rayman2Recompiled PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime/N64Recomp/include

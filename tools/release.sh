@@ -112,6 +112,8 @@ windows)
     rm -rf "$stage" "$stage.zip" "$stage.pdb" "$stage.pdb.commit"
     mkdir -p "$stage"
     cp "$build"/{Rayman2Recompiled.exe,SDL2.dll,dxil.dll,dxcompiler.dll} recompcontrollerdb.txt recomplauncher.json LICENSE "$stage"/
+    # The Leia SR weaver binding, loaded at run time (absent where SR-lib wasn't built).
+    if [ -e "$build/rayman2_leia_sr.dll" ]; then cp "$build/rayman2_leia_sr.dll" "$stage"/; fi
     cp "$build/Rayman2Recompiled.pdb" "$stage.pdb"
     echo "$commit" > "$stage.pdb.commit"
     cp -r assets "$stage"/
