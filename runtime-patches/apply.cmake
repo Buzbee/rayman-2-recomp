@@ -1,5 +1,5 @@
 # Patches lib/rt64 (and plume, its own submodule), lib/N64ModernRuntime and lib/RecompFrontend: N64Recomp-browser's patches/ (its apply.cmake), then
-# this game's own changes to them on top, runtime-patches/<project>-<n>-*.patch in order of name (README.md here).
+# this game's own changes to them on top, runtime-patches/<project>-<n>-*.patch in order of name, numbers as numbers (README.md here).
 # Doing it again changes nothing.
 #
 # The game's are taken out first and put back after: N64Recomp-browser's check that its patch is in, for a checkout it
@@ -24,7 +24,7 @@ include("${R2_ROOT}/lib/N64Recomp-browser/patches/apply.cmake")
 function(r2_apply_patches)
     get_filename_component(root "${R2_ROOT}" ABSOLUTE)
     file(GLOB patches "${root}/runtime-patches/*.patch")
-    list(SORT patches)
+    list(SORT patches COMPARE NATURAL)
     list(REVERSE patches)
     foreach (patch IN LISTS patches)
         get_filename_component(name "${patch}" NAME)
