@@ -63,6 +63,35 @@ display. Ctrl or Alt with the arrows and Page Up and Page Down change the separa
 while you play. It roughly doubles the GPU's work and turns MSAA off. It isn't on the web page. It plays as the console does with it Off. The rendering is Super Mario
 64: Recompiled's (`runtime-patches/`), and the game's own part is `src/game/stereo.cpp`.
 
+## Texture packs
+
+Packs go in the `mods` folder as `.rtz` files. A pack whose textures have GLideN64 (Rice) names, with `"autoPath": "rice"`
+in its `rt64.json`, needs no dumped textures: RT64 works out each texture's Rice name as the game loads it
+(`runtime-patches/rt64-7-rice-hash-live-matching.patch`). An `x` in place of both the format and the size matches any
+(`RAYMAN 2#0123ABCD#x#x_all.png`), for packs made from old `.htc` caches, which don't record them. Entries listed in
+`rt64.json` come first.
+
+A GLideN64 pack (a `.htc` cache, old or current, or a `.hts` storage) needs no tool: install it from the Mods menu
+(Install Mods, or drop the file onto the menu) or put it in the `mods` folder. When the launcher opens, or the Mods
+menu is refreshed, a prompt asks whether to convert it, whether to upscale it (None, 2x or 4x with a bicubic filter, 4x
+being large) and whether to make a folder or an `.rtz`, then converts it once and turns it on like any mod. An older
+`.htc`, which doesn't record each texture's format and size, becomes a larger pack that matches any. It can't be done
+while a game is running.
+
+The scripts in [`tools/texture_packs/`](tools/texture_packs/) make such packs from the command line from a GLideN64 `.htc` cache (the old
+format or the current one) or a zip of Rice-named PNGs, optionally upscaled 4x with
+[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (its `realesrgan-ncnn-vulkan` program), with only Python's
+standard library:
+
+```bash
+python tools/texture_packs/htc_to_rtz.py pack.htc output.rtz [path/to/realesrgan-ncnn-vulkan]
+python tools/texture_packs/zip_to_rtz.py pack.zip output.rtz [path/to/realesrgan-ncnn-vulkan]
+python tools/texture_packs/old_htc_to_pack.py pack.htc "output folder"   # a folder instead of an .rtz
+python tools/texture_packs/upscale_pack.py "pack folder" "new folder" path/to/realesrgan-ncnn-vulkan
+```
+
+The packs hold no texture of the game: they are made from a pack someone else made.
+
 ## License
 
 GPL-3.0 (`LICENSE`), as the recompilations it follows.

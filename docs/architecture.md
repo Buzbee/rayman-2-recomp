@@ -185,3 +185,12 @@ finding that explains the game's code goes here or beside that code.
   screen's edge can be culled while the other eye still sees it. Written without running the game; what it looks like
   with this game's interpolation (`rt64-1`) has not been seen.
 
+- **Texture packs.** RT64 finds a replacement by a hash of the texture's TMEM contents. A pack made for GLideN64 names
+  its textures by their Rice hash instead, so `runtime-patches/rt64-7-*` makes RT64 work the Rice name out as each texture
+  loads (the replacement database's `autoPath: rice`) and the pack needs nothing dumped. The hash is the game-independent
+  one of Rice and GLideN64, over the texture's bytes and palette; `tools/texture_packs/` converts the packs. Written
+  without running the game: whether a Rice name matches a Rayman 2 texture has not been seen.
+  `src/game/gliden64_packs.cpp` takes a `.htc` or `.hts` straight from the Mods menu (RecompFrontend's installer copies it
+  in, `RecompFrontend-5-*`) and converts it, when the player agrees, into a Rice-named PNG pack with an `rt64.json` whose
+  auto path is Rice, on worker threads with the progress on the main thread; its header has the file formats.
+
