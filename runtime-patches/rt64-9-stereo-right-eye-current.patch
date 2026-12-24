@@ -1,0 +1,59 @@
+diff --git a/src/hle/rt64_present_queue.cpp b/src/hle/rt64_present_queue.cpp
+--- a/src/hle/rt64_present_queue.cpp
++++ b/src/hle/rt64_present_queue.cpp
+@@ -514,6 +514,10 @@
+                         else {
+                             rightTarget = ext.sharedResources->stereoRightColorTarget.get();
+                         }
++                        // A frame whose workload ran no right-eye pass left that eye's image stale or empty: both halves show the left eye.
++                        if (!ext.sharedResources->stereoRightCurrent.load()) {
++                            rightTarget = nullptr;
++                        }
+                         if (rightTarget != nullptr) {
+                             const bool useRightDownsampling = (rightTarget->downsampleMultiplier > 1);
+                             if (useRightDownsampling) {
+diff --git a/src/hle/rt64_shared_queue_resources.h b/src/hle/rt64_shared_queue_resources.h
+--- a/src/hle/rt64_shared_queue_resources.h
++++ b/src/hle/rt64_shared_queue_resources.h
+@@ -4,6 +4,8 @@
+ 
+ #pragma once
+ 
++#include <atomic>
++
+ #include <mutex>
+ 
+ #include "common/rt64_common.h"
+@@ -82,6 +84,10 @@
+         // first frame in the non-MSAA interpolated path, which also uses the
+         // natural target on the left).
+         std::unique_ptr<RenderTarget> stereoRightColorTarget;
++        // True while the right eye's image holds the frame the present is showing: the workload thread clears it when a
++        // frame runs no right-eye pass (a screen the game draws without a workload that stereo can draw again, the first
++        // frames after a start), and the present then shows the left eye in both halves instead of a stale or empty image.
++        std::atomic<bool> stereoRightCurrent{ false };
+         // Parallel to interpolatedColorTargets — one right-eye target per
+         // interpolated left-eye frame so both eyes update at the same rate.
+         std::vector<std::unique_ptr<RenderTarget>> stereoRightInterpolatedTargets;
+diff --git a/src/hle/rt64_workload_queue.cpp b/src/hle/rt64_workload_queue.cpp
+--- a/src/hle/rt64_workload_queue.cpp
++++ b/src/hle/rt64_workload_queue.cpp
+@@ -1849,6 +1849,7 @@
+                     // RT64's override-target redirection is itself gated that way.
+                     const auto stereoModeWl = ext.sharedResources->userConfig.stereoMode;
+                     const bool stereoActiveWl = (stereoModeWl != UserConfiguration::StereoMode::Off);
++                    bool stereoRightDrawn = false;
+                     const bool stereoFallbackTarget = interpolationTargetKey.isEmpty() && !stereoFallbackKey.isEmpty();
+                     const RenderTargetKey &stereoRightKey = stereoFallbackTarget ? stereoFallbackKey : interpolationTargetKey;
+                     const uint32_t stereoRightWorkload = stereoFallbackTarget ? stereoFallbackWorkload : interpolationTargetWorkload;
+@@ -1885,6 +1886,10 @@
+                         threadRenderFrame(curFrame, prevFrame, workloadConfig, lastWorkload.debuggerRenderer, lastWorkload.debuggerCamera, curFrameWeight, prevFrameWeight, deltaTimeMs,
+                             stereoRightKey, stereoRightWorkload, stereoRightFbPairIndex, rightOverride, rightModifier, velocityUploaderUsed, false /* extras already uploaded by left pass */, tileInterpolationUsed, lookAtInterpolationUsed,
+                             StereoEye::Right);
++                        stereoRightDrawn = true;
++                    }
++                    if (stereoActiveWl) {
++                        ext.sharedResources->stereoRightCurrent.store(stereoRightDrawn);
+                     }
+ 
+                     // Add total time the frame took to render.

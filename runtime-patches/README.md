@@ -45,4 +45,6 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
   copied into the mods folder as it is by the Mods menu's installer (`recompui::register_mod_file_extension`), where it
   rejected anything but a zip ("is not a valid zip or mod"), and the game is called before the menu rescans the mods
   folder (`register_mod_scan_callback`), where it starts converting a new pack.
-
+- `rt64-9-stereo-right-eye-current.patch`: a frame whose workload ran no right-eye pass (the first screens after a start, a
+  screen drawn without a workload stereo can draw again) is shown with the left eye in both halves, instead of the right
+  eye's stale or empty image.
