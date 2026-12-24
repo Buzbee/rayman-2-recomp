@@ -1,0 +1,16 @@
+diff --git a/src/hle/rt64_workload_queue.cpp b/src/hle/rt64_workload_queue.cpp
+--- a/src/hle/rt64_workload_queue.cpp
++++ b/src/hle/rt64_workload_queue.cpp
+@@ -1244,7 +1244,11 @@
+                         // pay for the copy - or touch the readback path at all.
+                         // Turning the loop off snaps it back immediately, so
+                         // re-enabling starts fresh rather than from a stale EMA.
+-                        static StereoDepthSampler stereoDepthSampler;
++                        // Allocated once and never freed. The sampler holds GPU readback buffers; a
++                        // function-local static would destroy them at process exit, after the device
++                        // is gone, and releasing a buffer then crashes (the exit crash of the desktop
++                        // build). The process ending reclaims them.
++                        static StereoDepthSampler &stereoDepthSampler = *new StereoDepthSampler();
+                         static StereoAutoConvergence stereoAutoConvergence;
+                         const auto &samplerCfg = ext.sharedResources->userConfig;
+                         const bool samplerWanted = (samplerCfg.stereoMode != UserConfiguration::StereoMode::Off) &&

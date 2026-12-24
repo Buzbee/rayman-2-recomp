@@ -61,3 +61,6 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `rt64-10-stereo-left-only-for-cpu-framebuffers.patch`: a picture the CPU wrote (the game's own framebuffer, as the first title
   screens, or a framebuffer it wrote into, as a transition) is shown with the left eye in both halves: the right eye's
   pass doesn't have those writes and showed black.
+- `rt64-11-stereo-depth-sampler-outlives-the-device.patch`: the stereo depth sampler, which holds GPU readback buffers, is
+  allocated once and never freed, instead of a function-local static. A static was destroyed when the process exits, after
+  the device is gone, and releasing a buffer then crashed on a normal quit.
