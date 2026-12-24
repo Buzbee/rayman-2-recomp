@@ -697,5 +697,13 @@ int main(int argc, char** argv) {
     timeEndPeriod(1);
 #endif
 
+#ifndef __EMSCRIPTEN__
+    // Everything the game keeps has been saved and closed by now. The process ends here rather than by returning, which
+    // would run the static destructors: on Windows a crash report from a normal exit (v0.1.23, test build 11) was in
+    // one of them, a std::string freed with the heap already damaged (the dump shows no owner of the string; the
+    // damage itself was not found), and a crash dialog after quitting helps nobody.
+    std::fflush(nullptr);
+    std::_Exit(EXIT_SUCCESS);
+#endif
     return EXIT_SUCCESS;
 }
