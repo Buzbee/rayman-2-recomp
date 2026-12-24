@@ -64,7 +64,7 @@ namespace {
     constexpr uint32_t gl_texfmt_gz = 0x80000000;
     constexpr uint16_t gl_unsigned_byte = 0x1401;
     const char* const source_record = "gliden64_pack.json";
-    const char* const rom_name = "CONKER BFD";
+    const char* const rom_name = "RAYMAN 2";
 
     // Reads a gzip file's (first member's) data, with miniz's raw inflate.
     class GzipReader {
