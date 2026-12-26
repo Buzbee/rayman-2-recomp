@@ -64,3 +64,4 @@ file per submodule, `<submodule>-<n>-<what>.patch`, numbered after that submodul
 - `rt64-11-stereo-depth-sampler-outlives-the-device.patch`: the stereo depth sampler, which holds GPU readback buffers, is
   allocated once and never freed, instead of a function-local static. A static was destroyed when the process exits, after
   the device is gone, and releasing a buffer then crashed on a normal quit.
+- `rt64-12-texrect-fit-tile.patch`: a small texture rectangle whose coordinates stop up to two texels short of its tile's window is stretched to span the whole window, at the same size on screen. The text's glyphs are drawn from a 16-texel cell by a rectangle that reads s 0.5..15.0 and, flipped, t 15.0..0.5, so the console never shows the cell's last column and first row; smooth sampling at a higher resolution made that the cut-off right of a "D" and flat tops on the letters. `RT64_TEXRECT_FIT=0` in the environment turns it off.

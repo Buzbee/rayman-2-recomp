@@ -1,0 +1,45 @@
+diff --git a/src/hle/rt64_rdp.cpp b/src/hle/rt64_rdp.cpp
+--- a/src/hle/rt64_rdp.cpp
++++ b/src/hle/rt64_rdp.cpp
+@@ -5,6 +5,7 @@
+ #include "rt64_rdp.h"
+ 
+ #include <cassert>
++#include <cstdlib>
+ 
+ #include "../include/rt64_extended_gbi.h"
+ 
+@@ -1339,6 +1340,33 @@ namespace RT64 {
+             lry |= 3;
+         }
+ 
++        // A small rectangle whose texture coordinates stop short of its tile's window is stretched to span the whole
++        // window, at the same size on screen. The text of Donald Duck: Goin' Quackers and Rayman 2 draws each glyph
++        // from a 16-texel cell with a rectangle that reads s 0.5..15.0 and, flipped, t 15.0..0.5: the console's
++        // scanlines never reach the last column and the first row, which smooth sampling at a higher resolution
++        // shows as the cut-off right of a "D" and flat tops on the letters. RT64_TEXRECT_FIT=0 turns it off.
++        static const bool fitTile = []() {
++            const char *env = std::getenv("RT64_TEXRECT_FIT");
++            return (env == nullptr) || (env[0] != '0');
++        }();
++        if (fitTile && !flip && (lrx - ulx) <= 256 && (lry - uly) <= 256 && ulx < lrx && uly < lry) {
++            const auto fitNear = [](double d, double limit) { return d >= -limit && d <= limit; };
++            const LoadTile &fitLt = tiles[tile];
++            const double fitW = double(lrx - ulx) / 4.0;
++            const double fitH = double(lry - uly) / 4.0;
++            const double lo_s = double(fitLt.uls) * 8.0, hi_s = double(fitLt.lrs) * 8.0;
++            const double lo_t = double(fitLt.ult) * 8.0, hi_t = double(fitLt.lrt) * 8.0;
++            const double s1 = double(uls) + double(dsdx) * fitW / 32.0;
++            const double t1 = double(ult) + double(dtdy) * fitH / 32.0;
++            if (dsdx > 0 && fitNear(double(uls) - lo_s, 16.0) && s1 < hi_s && (hi_s - s1) <= 64.0) {
++                dsdx = int16_t(double(dsdx) * (hi_s - double(uls)) / (s1 - double(uls)));
++            }
++            if (dtdy < 0 && fitNear(double(ult) - hi_t, 64.0) && double(ult) < hi_t && fitNear(t1 - lo_t, 16.0)) {
++                dtdy = int16_t(double(dtdy) * (hi_t - t1) / (double(ult) - t1));
++                ult = int16_t(hi_t);
++            }
++        }
++
+         drawRect(ulx, uly, lrx, lry, uls, ult, dsdx, dtdy, flip, extAlignment);
+     }
+ 

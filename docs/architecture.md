@@ -194,3 +194,6 @@ finding that explains the game's code goes here or beside that code.
   in, `RecompFrontend-5-*`) and converts it, when the player agrees, into a Rice-named PNG pack with an `rt64.json` whose
   auto path is Rice, on worker threads with the progress on the main thread; its header has the file formats.
 
+## Text rectangles
+
+The text of this game and Donald Duck: Goin' Quackers draws each glyph from a 16-texel cell with a texture rectangle that reads s 0.5..15.0 and, drawn flipped, t 15.0..0.5 (S10.5 coordinates 16..480 of a window 16..512). The console's scanlines never reach the cell's last column or first row, so smooth sampling at a higher resolution showed them as a "D" with its right side cut off and letters with flat tops, in the menus and the in-game descriptions, with Widescreen off and at the original aspect ratio. `rt64-12-texrect-fit-tile.patch` stretches such a rectangle's coordinates to span its whole window at the same size on screen (found with a log of every distinct texture rectangle and its tile).
